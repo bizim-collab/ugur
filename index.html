@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>İyi ki Doğdun Uğur! 🎉</title>
+    <style>
+        /* --- GENEL AYARLAR VE TEMA --- */
+        :root {
+            --bg-dark: #0d0e15;
+            --bg-party: radial-gradient(circle at 50% 30%, #3a2352 0%, #1d1530 60%, #120d1d 100%);
+            --warm-glow: rgba(255, 209, 102, 0.25);
+            --gold: #ffd166;
+            --pink: #ff6b81;
+            --blue: #4facfe;
+            --red: #ff4757;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg-dark);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            transition: background 1.2s ease;
+        }
+
+        body.lights-on {
+            background: var(--bg-party);
+        }
+
+        /* Konfeti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Ortak Ekran (Stage) Yapısı */
+        .stage {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            transform: scale(0.96);
+            z-index: 10;
+        }
+
+        .stage.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        /* --- PARTİ DEKORASYONLARI (FLAMALAR & BALONLAR) --- */
+        .party-decor {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        body.lights-on .party-decor {
+            opacity: 1;
+        }
+
+        /* Üstteki Flamalar */
+        .bunting-container {
+            position: absolute;
+            top: 0;
+            left: -5%;
+            width: 110%;
+            height: 70px;
+            display: flex;
+            justify-content: space-around;
+            border-top: 3px solid rgba(255,255,255,0.3);
+            transform-origin: top center;
+            animation: sway 4s ease-in-out infinite alternate;
+        }
+
+        .flag {
+            width: 0;
+            height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            border-top: 38px solid var(--pink);
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+        .flag:nth-child(even) { border-top-color: var(--gold); }
+        .flag:nth-child(3n) { border-top-color: var(--blue); }
+        .flag:nth-child(4n) { border-top-color: #1dd1a1; }
+
+        @keyframes sway {
+            0% { transform: rotate(-1.5deg); }
+            100% { transform: rotate(1.5deg); }
+        }
+
+        /* Balonlar */
+        .balloon {
+            position: absolute;
+            bottom: -100px;
+            width: 44px;
+            height: 54px;
+            border-radius: 50%;
+            opacity: 0.75;
+            box-shadow: inset -6px -8px 14px rgba(0,0,0,0.25), inset 6px 6px 12px rgba(255,255,255,0.3);
+            animation: floatBalloon linear infinite;
+        }
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            width: 1px;
+            height: 24px;
+            background: rgba(255,255,255,0.4);
+        }
+
+        @keyframes floatBalloon {
+            0% { transform: translateY(0) rotate(-4deg); opacity: 0; }
+            10% { opacity: 0.75; }
+            90% { opacity: 0.75; }
+            100% { transform: translateY(-120vh) rotate(6deg); opacity: 0; }
+        }
+
+        /* Sıcak Işık Halesi */
+        .room-light-glow {
+            position: fixed;
+            top: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140vw;
+            height: 100vh;
+            background: radial-gradient(ellipse at top, rgba(255, 223, 128, 0.28) 0%, transparent 65%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            z-index: 2;
+        }
+        body.lights-on .room-light-glow {
+            opacity: 1;
+        }
+
+        /* --- AŞAMA 1: KARANLIK ODA VE LAMBA İPİ --- */
+        #stage-1 {
+            background: radial-gradient(circle at 50% 40%, #1d1e2c 0%, #090a0f 100%);
+            z-index: 20;
+        }
+
+        .lamp-assembly {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 25;
+        }
+
+        .lamp-wire {
+            width: 4px;
+            height: 110px;
+            background: linear-gradient(to right, #222, #555, #222);
+        }
+
+        .lamp-shade {
+            width: 90px;
+            height: 45px;
+            background: linear-gradient(to bottom, #2c3e50, #1a252f);
+            border-radius: 50px 50px 10px 10px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+        }
+
+        .lamp-bulb {
+            width: 34px;
+            height: 34px;
+            background: #444;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        body.lights-on .lamp-bulb {
+            background: #fff8d6;
+            box-shadow: 0 0 35px #ffd166, 0 0 70px #ffaa00;
+        }
+
+        .pull-cord-wrapper {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            transform-origin: top center;
+        }
+
+        .pull-cord-wrapper.pulled {
+            transform: translateY(22px);
+        }
+
+        .cord-string {
+            width: 2px;
+            height: 110px;
+            background: #dcdde1;
+            box-shadow: 0 0 4px rgba(255,255,255,0.4);
+        }
+
+        .cord-knob {
+            width: 20px;
+            height: 28px;
+            background: linear-gradient(135deg, #feca57, #ee5253);
+            border-radius: 10px 10px 14px 14px;
+            box-shadow: 0 0 15px rgba(254, 202, 87, 0.7);
+            animation: pulseKnob 1.8s infinite ease-in-out;
+        }
+
+        @keyframes pulseKnob {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 12px rgba(254, 202, 87, 0.6); }
+            50% { transform: scale(1.18); box-shadow: 0 0 26px rgba(254, 202, 87, 1); }
+        }
+
+        .dark-prompt {
+            margin-top: 230px;
+            text-align: center;
+            padding: 18px 26px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            backdrop-filter: blur(8px);
+        }
+
+        .dark-prompt h2 {
+            font-size: clamp(1.3rem, 5vw, 1.8rem);
+            font-weight: 700;
+            color: #ffeaa7;
+            margin-bottom: 6px;
+            text-shadow: 0 0 15px rgba(255, 234, 167, 0.4);
+        }
+
+        .dark-prompt p {
+            font-size: 0.95rem;
+            color: #b2bec3;
+        }
+
+        /* --- ORTAK BAŞLIK & BUTONLAR --- */
+        .stage-header {
+            text-align: center;
+            margin-bottom: 20px;
+            z-index: 12;
+        }
+
+        .stage-title {
+            font-size: clamp(1.6rem, 6vw, 2.5rem);
+            font-weight: 800;
+            background: linear-gradient(45deg, #ffeaa7, #ff9ff3, #74b9ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 18px rgba(0,0,0,0.25);
+            margin-bottom: 8px;
+        }
+
+        .stage-subtitle {
+            font-size: clamp(0.95rem, 3.8vw, 1.15rem);
+            color: rgba(255,255,255,0.88);
+            font-weight: 500;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 22px;
+            z-index: 15;
+        }
+
+        .btn {
+            border: none;
+            padding: 13px 24px;
+            border-radius: 50px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.3);
+            color: #fff;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-mic {
+            background: linear-gradient(135deg, #ff6b81, #ff4757);
+        }
+        .btn-mic:hover {
+            box-shadow: 0 10px 28px rgba(255, 71, 87, 0.5);
+            transform: translateY(-2px);
+        }
+        .btn-mic.listening {
+            background: linear-gradient(135deg, #1dd1a1, #10ac84);
+            animation: pulseMic 1.2s infinite;
+        }
+
+        @keyframes pulseMic {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(29, 209, 161, 0.7); }
+            50% { box-shadow: 0 0 0 14px rgba(29, 209, 161, 0); }
+        }
+
+        .btn-click {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(8px);
+        }
+        .btn-click:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #feca57, #ff9f43);
+            color: #2d3436;
+            font-size: 1.05rem;
+            padding: 15px 30px;
+            display: none;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #mic-status {
+            font-size: 0.88rem;
+            color: #ffeaa7;
+            margin-top: 10px;
+            min-height: 20px;
+            text-align: center;
+        }
+
+        /* --- AŞAMA 2: GERÇEKÇİ PASTA & MASA --- */
+        .cake-scene {
+            position: relative;
+            width: 300px;
+            height: 270px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            margin: 10px auto 0 auto;
+        }
+
+        /* Ahşap Masa Yüzeyi */
+        .table-surface {
+            position: absolute;
+            bottom: 0;
+            width: 340px;
+            max-width: 92vw;
+            height: 46px;
+            background: linear-gradient(to bottom, #6d4c41, #4e342e 60%, #3e2723);
+            border-radius: 50% / 14px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.65), inset 0 2px 6px rgba(255,255,255,0.18);
+            z-index: 1;
+        }
+
+        /* Pasta Tabağı */
+        .plate {
+            position: relative;
+            bottom: 18px;
+            width: 260px;
+            height: 22px;
+            background: radial-gradient(ellipse at center, #ffffff 40%, #dcdde1 100%);
+            border-radius: 50%;
+            box-shadow: 0 10px 18px rgba(0,0,0,0.45), inset 0 -3px 6px rgba(0,0,0,0.12);
+            z-index: 2;
+        }
+
+        /* Pasta Katları */
+        .cake-body {
+            position: relative;
+            bottom: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 3;
+        }
+
+        .layer {
+            position: relative;
+            border-radius: 14px 14px 8px 8px;
+            box-shadow: inset -18px 0 22px rgba(0,0,0,0.22), inset 14px 0 20px rgba(255,255,255,0.2);
+        }
+
+        .layer-bottom {
+            width: 220px;
+            height: 72px;
+            background: linear-gradient(to right, #5c3a21, #8d5524 35%, #a06130 60%, #4a2e19);
+        }
+
+        .layer-bottom::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: #ffccd5;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        .layer-top {
+            width: 164px;
+            height: 58px;
+            background: linear-gradient(to right, #d66d75, #ff9a9e 40%, #fecfef 65%, #c95b65);
+            margin-bottom: -6px;
+            z-index: 4;
+        }
+
+        /* Eriyen Krema Sosu */
+        .icing-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: linear-gradient(to bottom, #ffffff, #fff5eb);
+            border-radius: 14px 14px 8px 8px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.12);
+        }
+
+        .drip {
+            position: absolute;
+            top: 14px;
+            background: #fff5eb;
+            border-radius: 0 0 12px 12px;
+            box-shadow: inset -2px -2px 4px rgba(0,0,0,0.08);
+        }
+
+        /* Çilek Süslemeleri */
+        .strawberries {
+            position: absolute;
+            top: -12px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 10px;
+            z-index: 5;
+        }
+
+        .strawberry {
+            width: 18px;
+            height: 20px;
+            background: radial-gradient(circle at 35% 35%, #ff6b81, #c0392b);
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            position: relative;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+        }
+        .strawberry::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 6px;
+            background: #27ae60;
+            border-radius: 50%;
+        }
+
+        /* 5 Adet Mum */
+        .candles-row {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            z-index: 6;
+            margin-bottom: -4px;
+        }
+
+        .candle {
+            position: relative;
+            width: 10px;
+            height: 46px;
+            border-radius: 4px 4px 0 0;
+            background: repeating-linear-gradient(-45deg, #fff5d7, #fff5d7 5px, #ff6b81 5px, #ff6b81 10px);
+            box-shadow: inset -2px 0 4px rgba(0,0,0,0.25);
+        }
+        .candle:nth-child(2) { height: 52px; background: repeating-linear-gradient(-45deg, #e0f7fa, #e0f7fa 5px, #00bcd4 5px, #00bcd4 10px); }
+        .candle:nth-child(3) { height: 56px; background: repeating-linear-gradient(-45deg, #fff9c4, #fff9c4 5px, #fbc02d 5px, #fbc02d 10px); }
+        .candle:nth-child(4) { height: 50px; background: repeating-linear-gradient(-45deg, #e8f5e9, #e8f5e9 5px, #4caf50 5px, #4caf50 10px); }
+        .candle:nth-child(5) { height: 44px; background: repeating-linear-gradient(-45deg, #f3e5f5, #f3e5f5 5px, #ab47bc 5px, #ab47bc 10px); }
+
+        /* Eriyen Mum Damlası */
+        .candle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            right: -1px;
+            width: 4px;
+            height: 12px;
+            background: rgba(255,255,255,0.85);
+            border-radius: 4px;
+        }
+
+        .wick {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 8px;
+            background: #1e272e;
+        }
+
+        /* Gerçekçi Alev */
+        .flame {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 24px;
+            background: radial-gradient(ellipse at 50% 75%, #ffffff 0%, #fff066 35%, #ff8c00 75%, transparent 100%);
+            border-radius: 50% 50% 25% 25% / 60% 60% 40% 40%;
+            box-shadow: 0 0 14px #ffb703, 0 0 30px #fb8500;
+            transform-origin: center bottom;
+            animation: flicker 0.5s infinite alternate ease-in-out;
+            transition: transform 0.25s ease, opacity 0.35s ease;
+        }
+
+        .flame.tilted {
+            transform: translateX(-10%) rotate(38deg) scaleY(1.15);
+        }
+
+        .flame.out {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.1);
+            animation: none;
+        }
+
+        @keyframes flicker {
+            0% { transform: translateX(-50%) rotate(-3deg) scale(1); }
+            50% { transform: translateX(-50%) rotate(2deg) scale(1.06, 0.96); }
+            100% { transform: translateX(-50%) rotate(-1deg) scale(0.95, 1.05); }
+        }
+
+        /* Duman Parçacıkları */
+        .smoke-puff {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            width: 10px;
+            height: 10px;
+            background: rgba(200, 205, 210, 0.65);
+            border-radius: 50%;
+            filter: blur(2px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .smoke-puff.rise {
+            animation: smokeRise 2s ease-out forwards;
+        }
+
+        @keyframes smokeRise {
+            0% { opacity: 0.8; transform: translate(-50%, 0) scale(0.7); }
+            40% { opacity: 0.5; transform: translate(-25%, -28px) scale(1.6); }
+            100% { opacity: 0; transform: translate(-75%, -75px) scale(3.2); }
+        }
+
+        /* --- AŞAMA 3: 3 GİZEMLİ HEDİYE KUTUSU --- */
+        .gifts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            width: 100%;
+            max-width: 720px;
+            margin-top: 25px;
+            z-index: 12;
+        }
+
+        @media (max-width: 600px) {
+            .gifts-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                max-width: 300px;
+                max-height: 62vh;
+                overflow-y: auto;
+                padding: 15px 5px 25px 5px;
+            }
+        }
+
+        .gift-slot {
+            position: relative;
+            height: 185px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            cursor: pointer;
+            transition: transform 0.25s ease;
+        }
+
+        .gift-slot:hover:not(.opened) {
+            transform: translateY(-6px);
+        }
+
+        .gift-box {
+            position: relative;
+            width: 120px;
+            height: 92px;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.45), inset 0 -10px 18px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+        .gift-box::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 22px;
+            height: 100%;
+            background: rgba(255,255,255,0.85);
+        }
+
+        .gift-lid {
+            position: relative;
+            bottom: -4px;
+            width: 132px;
+            height: 26px;
+            border-radius: 8px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+            z-index: 4;
+            transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+            transform-origin: center bottom;
+        }
+        .gift-lid::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 22px;
+            height: 100%;
+            background: rgba(255,255,255,0.85);
+        }
+
+        /* Fiyonk */
+        .bow {
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+        }
+        .bow span {
+            width: 24px;
+            height: 20px;
+            border: 5px solid rgba(255,255,255,0.9);
+            border-radius: 50% 50% 0 50%;
+            transform: rotate(-18deg);
+        }
+        .bow span:last-child {
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(18deg);
+        }
+
+        /* Kutu Renkleri */
+        .gift-blue .gift-box { background: linear-gradient(135deg, #2980b9, #3498db); }
+        .gift-blue .gift-lid { background: linear-gradient(135deg, #3498db, #54a0ff); }
+
+        .gift-red .gift-box { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+        .gift-red .gift-lid { background: linear-gradient(135deg, #e74c3c, #ff6b81); }
+
+        .gift-gold .gift-box { background: linear-gradient(135deg, #e67e22, #f1c40f); }
+        .gift-gold .gift-lid { background: linear-gradient(135deg, #f1c40f, #ffeaa7); }
+
+        /* Açılmış Hediye Kartı */
+        .gift-slot.opened .gift-lid {
+            transform: translateY(-75px) rotate(-28deg) scale(0.9);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .gift-card-reveal {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.96);
+            color: #2d3436;
+            border-radius: 18px;
+            padding: 16px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.45);
+            border: 2px solid var(--gold);
+            opacity: 0;
+            transform: scale(0.5) translateY(30px);
+            transition: all 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .gift-slot.opened .gift-card-reveal {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        .gift-card-reveal h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #6c5ce7;
+        }
+
+        .gift-card-reveal p {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #4a3f55;
+            font-weight: 500;
+        }
+
+        .gift-label {
+            margin-top: 8px;
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.75);
+            font-weight: 600;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.7); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Konfeti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Sıcak Işık & Parti Dekorasyonu -->
+    <div class="room-light-glow"></div>
+    <div class="party-decor" id="party-decor">
+        <div class="bunting-container" id="bunting"></div>
+    </div>
+
+    <!-- Tavandan Sarkan Lamba (Aşama 1) -->
+    <div class="lamp-assembly" id="lamp-assembly">
+        <div class="lamp-wire"></div>
+        <div class="lamp-shade">
+            <div class="lamp-bulb"></div>
+            <div class="pull-cord-wrapper" id="pull-cord" onclick="turnOnLights()">
+                <div class="cord-string"></div>
+                <div class="cord-knob"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AŞAMA 1: KARANLIK ODA -->
+    <section class="stage active" id="stage-1">
+        <div class="dark-prompt">
+            <h2>Işıkları açmak için ipe dokun Uğur! 💡</h2>
+            <p>Oda biraz karanlık görünüyor... Parlayan ipi çek ve sürprizi başlat.</p>
+        </div>
+    </section>
+
+    <!-- AŞAMA 2: GERÇEKÇİ PASTA & MUM ÜFLEME -->
+    <section class="stage" id="stage-2">
+        <div class="stage-header">
+            <h1 class="stage-title">İyi ki Doğdun Uğur! 🎉</h1>
+            <p class="stage-subtitle" id="cake-subtitle">Dileğini tut ve mumları üfle Uğur!</p>
+        </div>
+
+        <div class="cake-scene">
+            <div class="cake-body">
+                <!-- 5 Mum -->
+                <div class="candles-row" id="candles-row">
+                    <div class="candle"><div class="wick"></div><div class="flame"></div><div class="smoke-puff"></div></div>
+                    <div class="candle"><div class="wick"></div><div class="flame"></div><div class="smoke-puff"></div></div>
+                    <div class="candle"><div class="wick"></div><div class="flame"></div><div class="smoke-puff"></div></div>
+                    <div class="candle"><div class="wick"></div><div class="flame"></div><div class="smoke-puff"></div></div>
+                    <div class="candle"><div class="wick"></div><div class="flame"></div><div class="smoke-puff"></div></div>
+                </div>
+
+                <!-- Üst Kat -->
+                <div class="layer layer-top">
+                    <div class="icing-top"></div>
+                    <div class="drip" style="left:12px; width:12px; height:22px;"></div>
+                    <div class="drip" style="left:46px; width:14px; height:30px;"></div>
+                    <div class="drip" style="left:88px; width:12px; height:20px;"></div>
+                    <div class="drip" style="left:126px; width:14px; height:28px;"></div>
+                    <div class="strawberries">
+                        <div class="strawberry"></div>
+                        <div class="strawberry"></div>
+                        <div class="strawberry"></div>
+                    </div>
+                </div>
+
+                <!-- Alt Kat -->
+                <div class="layer layer-bottom">
+                    <div class="icing-top"></div>
+                    <div class="drip" style="left:16px; width:14px; height:24px;"></div>
+                    <div class="drip" style="left:58px; width:16px; height:34px;"></div>
+                    <div class="drip" style="left:108px; width:14px; height:26px;"></div>
+                    <div class="drip" style="left:156px; width:16px; height:32px;"></div>
+                    <div class="drip" style="left:192px; width:12px; height:20px;"></div>
+                </div>
+            </div>
+
+            <div class="plate"></div>
+            <div class="table-surface"></div>
+        </div>
+
+        <div class="btn-row" id="blow-controls">
+            <button class="btn btn-mic" id="btn-mic" onclick="startMicBlow()">
+                🎤 Mikrofonla Üfle
+            </button>
+            <button class="btn btn-click" onclick="blowOutAllCandles()">
+                💨 Tıklayarak Üfle
+            </button>
+        </div>
+
+        <div id="mic-status"></div>
+
+        <div class="btn-row">
+            <button class="btn btn-next" id="btn-to-gifts" onclick="goToStage(3)">
+                Şimdi hediye seçme zamanı! 🎁
+            </button>
+        </div>
+    </section>
+
+    <!-- AŞAMA 3: 3 GİZEMLİ HEDİYE KUTUSU -->
+    <section class="stage" id="stage-3">
+        <div class="stage-header">
+            <h1 class="stage-title">Sürpriz Hediyelerin Hazır! 🎁</h1>
+            <p class="stage-subtitle">Her kutuya dokun ve içindeki sürprizi keşfet Uğur!</p>
+        </div>
+
+        <div class="gifts-grid">
+            <!-- 1. Mavi Kutu -->
+            <div class="gift-slot gift-blue" onclick="openGift(this, 0)">
+                <div class="gift-lid"><div class="bow"><span></span><span></span></div></div>
+                <div class="gift-box"></div>
+                <div class="gift-label">1. Gizemli Kutu</div>
+                <div class="gift-card-reveal">
+                    <h3>En Büyük Hediye 🏆</h3>
+                    <p>Sana en güzel hediye benim varlığım! (Değerini bil, iade ve değişim yoktur 😎)</p>
+                </div>
+            </div>
+
+            <!-- 2. Kırmızı Kutu -->
+            <div class="gift-slot gift-red" onclick="openGift(this, 1)">
+                <div class="gift-lid"><div class="bow"><span></span><span></span></div></div>
+                <div class="gift-box"></div>
+                <div class="gift-label">2. Gizemli Kutu</div>
+                <div class="gift-card-reveal">
+                    <h3>👑 Günün Kralı Rozeti</h3>
+                    <p>Bugün tüm kararlar senin, kimse sana hayır diyemez!</p>
+                </div>
+            </div>
+
+            <!-- 3. Altın/Sarı Kutu -->
+            <div class="gift-slot gift-gold" onclick="openGift(this, 2)">
+                <div class="gift-lid"><div class="bow"><span></span><span></span></div></div>
+                <div class="gift-box"></div>
+                <div class="gift-label">3. Gizemli Kutu</div>
+                <div class="gift-card-reveal">
+                    <h3>💌 Özel Mesaj</h3>
+                    <p>İyi ki varsın Uğur! Yeni yaşın sana sağlık, bol kahkaha ve tüm hayallerini getirsin. Nice mutlu yıllara!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn btn-next" id="btn-restart" onclick="restartParty()">
+                🔄 Partiyi Tekrar Başlat
+            </button>
+        </div>
+    </section>
+
+    <script>
+        /* --- WEB AUDIO API (Ses Efektleri ve Melodi) --- */
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Lamba ipi tıklama sesi
+        function playSwitchClick() {
+            ensureAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.06);
+            gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.07);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.08);
+        }
+
+        // Tatlı "İyi ki Doğdun" melodisi
+        function playHappyBirthdayMelody() {
+            ensureAudio();
+            const notes = [
+                { f: 261.63, d: 0.25 }, { f: 261.63, d: 0.2 }, { f: 293.66, d: 0.45 },
+                { f: 261.63, d: 0.45 }, { f: 349.23, d: 0.45 }, { f: 329.63, d: 0.8 },
+                { f: 261.63, d: 0.25 }, { f: 261.63, d: 0.2 }, { f: 293.66, d: 0.45 },
+                { f: 261.63, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 349.23, d: 0.85 }
+            ];
+            let time = audioCtx.currentTime + 0.1;
+            notes.forEach(n => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(n.f, time);
+                gain.gain.setValueAtTime(0.001, time);
+                gain.gain.linearRampToValueAtTime(0.22, time + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + n.d);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(time);
+                osc.stop(time + n.d + 0.05);
+                time += n.d + 0.04;
+            });
+        }
+
+        // Hediye açılış pop sesi
+        function playPopSound() {
+            ensureAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(280, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(750, audioCtx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.2);
+        }
+
+        /* --- DEKORASYON OLUŞTURMA --- */
+        function initDecorations() {
+            const bunting = document.getElementById('bunting');
+            for (let i = 0; i < 16; i++) {
+                const flag = document.createElement('div');
+                flag.className = 'flag';
+                bunting.appendChild(flag);
+            }
+
+            const decor = document.getElementById('party-decor');
+            const colors = ['#ff6b81', '#feca57', '#48dbfb', '#1dd1a1', '#ff9ff3', '#a29bfe'];
+            for (let i = 0; i < 14; i++) {
+                const b = document.createElement('div');
+                b.className = 'balloon';
+                b.style.left = (Math.random() * 94) + '%';
+                b.style.backgroundColor = colors[i % colors.length];
+                b.style.animationDuration = (11 + Math.random() * 12) + 's';
+                b.style.animationDelay = (Math.random() * 8) + 's';
+                decor.appendChild(b);
+            }
+        }
+
+        /* --- AŞAMA GEÇİŞLERİ --- */
+        function goToStage(num) {
+            document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+            document.getElementById('stage-' + num).classList.add('active');
+            if (num === 3) {
+                document.getElementById('lamp-assembly').style.opacity = '0.35';
+            } else {
+                document.getElementById('lamp-assembly').style.opacity = '1';
+            }
+        }
+
+        /* --- AŞAMA 1: IŞIKLARI AÇ --- */
+        let lightsAreOn = false;
+        function turnOnLights() {
+            if (lightsAreOn) return;
+            lightsAreOn = true;
+            playSwitchClick();
+            const cord = document.getElementById('pull-cord');
+            cord.classList.add('pulled');
+            setTimeout(() => cord.classList.remove('pulled'), 220);
+
+            document.body.classList.add('lights-on');
+            setTimeout(() => {
+                goToStage(2);
+                launchConfetti(60);
+            }, 650);
+        }
+
+        /* --- AŞAMA 2: MİKROFONLA & BUTONLA MUM ÜFLEME --- */
+        let candlesBlown = false;
+        let micStream = null;
+        let micInterval = null;
+
+        async function startMicBlow() {
+            if (candlesBlown) return;
+            const status = document.getElementById('mic-status');
+            const btnMic = document.getElementById('btn-mic');
+
+            try {
+                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                ensureAudio();
+                const source = audioCtx.createMediaStreamSource(micStream);
+                const analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 256;
+                source.connect(analyser);
+
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                btnMic.classList.add('listening');
+                btnMic.textContent = '🎤 Şimdi Üfle!';
+                status.textContent = 'Mikrofon dinliyor... Ekrana doğru kuvvetlice üfle!';
+
+                let blownCount = 0;
+                const flames = Array.from(document.querySelectorAll('.flame'));
+
+                micInterval = setInterval(() => {
+                    analyser.getByteFrequencyData(dataArray);
+                    let sum = 0;
+                    for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+                    const avg = sum / dataArray.length;
+
+                    if (avg > 28) {
+                        // Alevleri yana eğ
+                        flames.forEach(f => { if (!f.classList.contains('out')) f.classList.add('tilted'); });
+                    } else {
+                        flames.forEach(f => f.classList.remove('tilted'));
+                    }
+
+                    if (avg > 45 && blownCount < flames.length) {
+                        extinguishSingleCandle(blownCount);
+                        blownCount++;
+                        if (blownCount >= flames.length) {
+                            stopMic();
+                            onAllCandlesOut();
+                        }
+                    }
+                }, 140);
+            } catch (err) {
+                status.textContent = 'Mikrofon izni alınamadı. "Tıklayarak Üfle" butonunu kullanabilirsin!';
+            }
+        }
+
+        function stopMic() {
+            if (micInterval) {
+                clearInterval(micInterval);
+                micInterval = null;
+            }
+            if (micStream) {
+                micStream.getTracks().forEach(t => t.stop());
+                micStream = null;
+            }
+            const btnMic = document.getElementById('btn-mic');
+            btnMic.classList.remove('listening');
+            btnMic.textContent = '🎤 Mikrofonla Üfle';
+        }
+
+        function extinguishSingleCandle(index) {
+            const flames = document.querySelectorAll('.flame');
+            const smokes = document.querySelectorAll('.smoke-puff');
+            if (!flames[index] || flames[index].classList.contains('out')) return;
+            flames[index].classList.add('out');
+            const smoke = smokes[index];
+            smoke.classList.remove('rise');
+            void smoke.offsetWidth;
+            smoke.classList.add('rise');
+        }
+
+        function blowOutAllCandles() {
+            if (candlesBlown) return;
+            stopMic();
+            const flames = document.querySelectorAll('.flame');
+            flames.forEach((f, i) => {
+                setTimeout(() => {
+                    f.classList.add('tilted');
+                    setTimeout(() => extinguishSingleCandle(i), 120);
+                }, i * 160);
+            });
+            setTimeout(onAllCandlesOut, flames.length * 160 + 250);
+        }
+
+        function onAllCandlesOut() {
+            if (candlesBlown) return;
+            candlesBlown = true;
+            document.getElementById('blow-controls').style.display = 'none';
+            document.getElementById('mic-status').textContent = '';
+            document.getElementById('cake-subtitle').textContent = 'Dileğin gerçek olsun Uğur! 🥳💖';
+            playHappyBirthdayMelody();
+            launchConfetti(140);
+
+            setTimeout(() => {
+                document.getElementById('btn-to-gifts').style.display = 'inline-flex';
+            }, 2000);
+        }
+
+        /* --- AŞAMA 3: HEDİYE KUTULARI --- */
+        const openedGifts = new Set();
+        function openGift(el, idx) {
+            if (openedGifts.has(idx)) return;
+            openedGifts.add(idx);
+            el.classList.add('opened');
+            playPopSound();
+            launchConfetti(80);
+
+            if (openedGifts.size === 3) {
+                setTimeout(() => {
+                    document.getElementById('btn-restart').style.display = 'inline-flex';
+                }, 600);
+            }
+        }
+
+        /* --- PARTİYİ TEKRAR BAŞLAT --- */
+        function restartParty() {
+            stopMic();
+            lightsAreOn = false;
+            candlesBlown = false;
+            openedGifts.clear();
+
+            document.body.classList.remove('lights-on');
+            document.getElementById('blow-controls').style.display = 'flex';
+            document.getElementById('btn-to-gifts').style.display = 'none';
+            document.getElementById('btn-restart').style.display = 'none';
+            document.getElementById('cake-subtitle').textContent = 'Dileğini tut ve mumları üfle Uğur!';
+            document.getElementById('mic-status').textContent = '';
+
+            document.querySelectorAll('.flame').forEach(f => {
+                f.classList.remove('out', 'tilted');
+            });
+            document.querySelectorAll('.smoke-puff').forEach(s => s.classList.remove('rise'));
+            document.querySelectorAll('.gift-slot').forEach(g => g.classList.remove('opened'));
+
+            goToStage(1);
+        }
+
+        /* --- KONFETİ SİSTEMİ --- */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti(count = 100) {
+            const colors = ['#ff6b81', '#feca57', '#48dbfb', '#1dd1a1', '#ff9ff3', '#ffffff'];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: canvas.width / 2 + (Math.random() - 0.5) * 220,
+                    y: canvas.height * 0.45,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 16,
+                    vy: -(Math.random() * 13 + 5),
+                    gravity: 0.34,
+                    rot: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 12
+                });
+            }
+            if (!animId) updateConfetti();
+        }
+
+        function updateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.vy += p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.rotSpeed;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rot * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+
+                if (p.y > canvas.height + 20) particles.splice(i, 1);
+            }
+            if (particles.length > 0) {
+                animId = requestAnimationFrame(updateConfetti);
+            } else {
+                animId = null;
+            }
+        }
+
+        window.onload = initDecorations;
+    </script>
+</body>
+</html>
